@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LocalReach.io — Local AI Shorts & Reels Studio</title>
+  <title>LocalReach.io — AI Shorts & Reels Studio (Movies, Games & Podcasts)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -47,55 +47,106 @@
           <span class="text-xs uppercase tracking-widest px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 ml-1.5 font-bold">Studio</span>
         </div>
       </div>
-      <div class="flex items-center space-x-4">
+      <div class="flex items-center space-x-3">
         <span class="inline-flex items-center text-xs font-semibold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
           <span class="w-2 h-2 rounded-full bg-emerald-400 mr-2 animate-pulse"></span>
           RTX 4050 NVENC Active
         </span>
-        <span class="text-xs font-medium text-indigo-400 bg-indigo-950/40 border border-indigo-800/50 px-2.5 py-1 rounded-md">
-          Gemini 3.8 Flash Connected
+        <span class="text-xs font-medium text-indigo-400 bg-indigo-950/40 border border-indigo-800/50 px-2.5 py-1 rounded-md flex items-center space-x-1.5">
+          <span>⚡</span>
+          <span>Gemini 3.5 Flash-Lite</span>
         </span>
+        <button onclick="toggleQueueDrawer()" id="queueToggleBtn" class="text-xs font-semibold px-3 py-1 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 flex items-center space-x-1.5 transition">
+          <span>📥 Queue:</span>
+          <span id="queueCountBadge" class="font-bold text-indigo-400">0</span>
+        </button>
       </div>
     </div>
   </header>
 
+  <!-- Batch Queue Drawer -->
+  <div id="queueDrawer" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end">
+    <div class="w-full max-w-md bg-zinc-950 border-l border-zinc-800 h-full p-6 flex flex-col space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-4">
+        <div class="flex items-center space-x-2">
+          <span class="text-xl">📥</span>
+          <h3 class="font-bold text-base text-white">Batch Clip Queue</h3>
+        </div>
+        <button onclick="toggleQueueDrawer()" class="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-zinc-800 text-sm">✕</button>
+      </div>
+      <p class="text-xs text-zinc-400">Videos queued for automatic back-to-back background processing.</p>
+      <div id="queueItemsList" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
+        <div class="text-xs text-zinc-500 text-center py-8">Queue is empty. Click "+ Queue" on Discover cards.</div>
+      </div>
+      <div class="border-t border-zinc-800 pt-3">
+        <button onclick="refreshQueueState()" class="w-full py-2 bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold rounded-lg text-zinc-300 border border-zinc-800">↻ Refresh Status</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Main Content Container -->
-  <main class="max-w-6xl mx-auto px-6 py-10 flex-1 w-full space-y-8">
+  <main class="max-w-6xl mx-auto px-6 py-8 flex-1 w-full space-y-8">
 
     <!-- Hero Header -->
     <div class="text-center space-y-2">
       <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight">
-        Turn Any Video Into <span class="bg-gradient-to-r from-indigo-400 via-purple-300 to-pink-400 bg-clip-text text-transparent">Viral Shorts & Hotspots</span>
+        Turn Any <span class="bg-gradient-to-r from-indigo-400 via-purple-300 to-pink-400 bg-clip-text text-transparent">Movie, Game, or Video</span> Into Viral Shorts
       </h1>
       <p class="text-zinc-400 max-w-2xl mx-auto text-sm md:text-base">
-        Smart face-tracking reframer, dynamic animated karaoke captions, and algorithm-optimized SEO metadata — running on your local machine.
+        16:9 widescreen to 9:16 Shorts with blurred canvas, smart reframing, and animated karaoke subtitles for YouTube & Instagram.
       </p>
     </div>
 
     <!-- Input Generator Card -->
     <div class="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-6 md:p-8 shadow-2xl backdrop-blur space-y-6">
       
-      <!-- Source Toggle: URL vs Upload File -->
-      <div class="flex border-b border-zinc-800 pb-4 space-x-4">
+      <!-- Content Type Selector (Movies / Gaming / Podcasts) -->
+      <div class="space-y-2">
+        <label class="text-xs font-bold uppercase tracking-wider text-zinc-300 flex items-center justify-between">
+          <span>1. Select Content Genre</span>
+          <span class="text-[11px] font-normal text-zinc-500">Adapts AI hook detection & SEO metadata</span>
+        </label>
+        <div class="grid grid-cols-3 gap-3">
+          <button type="button" onclick="setContentType('general')" id="genre-general" class="genre-btn px-4 py-3 rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs font-bold flex flex-col items-center justify-center space-y-1 transition hover:border-zinc-700">
+            <span class="text-xl">🎙️</span>
+            <span>Podcasts & Talks</span>
+          </button>
+          <button type="button" onclick="setContentType('movie')" id="genre-movie" class="genre-btn px-4 py-3 rounded-xl border border-indigo-500 bg-indigo-500/10 text-indigo-300 text-xs font-bold flex flex-col items-center justify-center space-y-1 transition">
+            <span class="text-xl">🎬</span>
+            <span>Movies & Cinema</span>
+          </button>
+          <button type="button" onclick="setContentType('game')" id="genre-game" class="genre-btn px-4 py-3 rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs font-bold flex flex-col items-center justify-center space-y-1 transition hover:border-zinc-700">
+            <span class="text-xl">🎮</span>
+            <span>Gaming & Esports</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Source Toggle: URL vs Upload File vs Discover -->
+      <div class="flex border-b border-zinc-800 pb-3 space-x-4 pt-2">
         <button type="button" onclick="switchTab('url')" id="tab-url" class="flex items-center space-x-2 text-sm font-bold text-indigo-400 border-b-2 border-indigo-500 pb-2 transition">
           <span>🔗</span>
-          <span>YouTube URL</span>
+          <span>YouTube URL or Local File Path</span>
         </button>
         <button type="button" onclick="switchTab('upload')" id="tab-upload" class="flex items-center space-x-2 text-sm font-bold text-zinc-400 hover:text-zinc-200 border-b-2 border-transparent pb-2 transition">
           <span>📁</span>
-          <span>Upload Local Video</span>
+          <span>Upload Local File</span>
+        </button>
+        <button type="button" onclick="switchTab('discover')" id="tab-discover" class="flex items-center space-x-2 text-sm font-bold text-zinc-400 hover:text-zinc-200 border-b-2 border-transparent pb-2 transition">
+          <span>🔥</span>
+          <span>Discover Viral</span>
         </button>
       </div>
 
-      <!-- YouTube URL Input Container -->
+      <!-- Video URL / Path Input Container -->
       <div id="urlInputContainer" class="space-y-2">
-        <label class="text-xs font-bold uppercase tracking-wider text-zinc-300">YouTube Video URL</label>
+        <label class="text-xs font-bold uppercase tracking-wider text-zinc-300">YouTube URL or Local Movie/Game File Path</label>
         <div class="flex items-center bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 focus-within:border-indigo-500 transition shadow-inner">
           <span class="text-zinc-500 mr-3 text-lg">🔗</span>
           <input 
             id="videoUrl" 
-            type="url" 
-            placeholder="https://www.youtube.com/watch?v=..." 
+            type="text" 
+            placeholder="https://www.youtube.com/watch?v=... or D:\Movies\film.mp4" 
             class="bg-transparent text-white w-full focus:outline-none placeholder-zinc-600 font-medium text-sm md:text-base"
           />
         </div>
@@ -103,7 +154,7 @@
 
       <!-- File Upload Container -->
       <div id="fileInputContainer" class="hidden space-y-2">
-        <label class="text-xs font-bold uppercase tracking-wider text-zinc-300">Upload Video File (.mp4, .mov, .mkv)</label>
+        <label class="text-xs font-bold uppercase tracking-wider text-zinc-300">Upload Video File (.mp4, .mov, .mkv, .webm)</label>
         <div 
           onclick="document.getElementById('videoFileInput').click()" 
           id="dropZone" 
@@ -113,40 +164,168 @@
             📤
           </div>
           <div class="text-sm font-semibold text-zinc-200" id="fileChosenText">Click or drag & drop video file here</div>
-          <div class="text-xs text-zinc-500">Supports MP4, MOV, MKV, AVI, WebM up to 2GB</div>
+          <div class="text-xs text-zinc-500">Supports MP4, MOV, MKV, AVI, WebM up to 4GB</div>
           <input type="file" id="videoFileInput" accept="video/*" class="hidden" onchange="handleFileSelected(event)">
         </div>
       </div>
 
-      <!-- Settings Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
+      <!-- Discover Viral Container -->
+      <div id="discoverContainer" class="hidden space-y-4">
         
-        <!-- Reframing Style -->
-        <div class="space-y-2">
-          <label class="text-xs font-bold uppercase tracking-wider text-zinc-300">Smart Reframing Layout</label>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="setStyle('smart')" id="btn-smart" class="style-btn px-3 py-2.5 rounded-xl border border-indigo-500 bg-indigo-500/10 text-indigo-300 text-xs font-semibold flex items-center justify-center space-x-1.5 transition">
-              <span>🎯</span>
-              <span>Face Track</span>
-            </button>
-            <button type="button" onclick="setStyle('split')" id="btn-split" class="style-btn px-3 py-2.5 rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs font-semibold flex items-center justify-center space-x-1.5 transition hover:border-zinc-700">
-              <span>🎙️</span>
-              <span>Podcast Split</span>
-            </button>
-            <button type="button" onclick="setStyle('blur')" id="btn-blur" class="style-btn px-3 py-2.5 rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs font-semibold flex items-center justify-center space-x-1.5 transition hover:border-zinc-700">
-              <span>🌫️</span>
-              <span>Blur Background</span>
-            </button>
-            <button type="button" onclick="setStyle('center')" id="btn-center" class="style-btn px-3 py-2.5 rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs font-semibold flex items-center justify-center space-x-1.5 transition hover:border-zinc-700">
-              <span>📐</span>
-              <span>Direct Center</span>
+        <!-- Personal Vibe Chips + Brainstorm Studio -->
+        <div class="bg-zinc-950/90 border border-indigo-500/30 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center space-x-2">
+              <span class="text-sm font-extrabold text-indigo-300">🧠 Niche Brainstorm Studio</span>
+              <span id="tasteMemoryBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950/50 text-emerald-400 border border-emerald-800/40">Learning from your clips</span>
+            </div>
+            <div class="flex items-center space-x-1.5">
+              <button type="button" onclick="setExploreMode('for_you')" id="mode-for_you" class="mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-zinc-800 text-zinc-300 transition hover:bg-zinc-700">🎯 My Taste</button>
+              <button type="button" onclick="setExploreMode('adjacent')" id="mode-adjacent" class="mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition">🧭 Adjacent</button>
+              <button type="button" onclick="setExploreMode('wildcard')" id="mode-wildcard" class="mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-zinc-800 text-zinc-300 transition hover:bg-zinc-700">🎲 Wildcard</button>
+            </div>
+          </div>
+
+          <!-- Pinned Personal Vibes -->
+          <div class="flex flex-wrap items-center gap-1.5" id="pinnedVibesBar"></div>
+
+          <!-- Loose Mood / Rabbit-Hole Prompt -->
+          <div class="flex flex-wrap gap-2">
+            <input
+              id="brainstormSeedInput"
+              type="text"
+              placeholder="Drop a loose mood, curiosity, or hybrid niche (e.g. 'dark atmospheric lore', 'crazy dev stories', 'chaotic Hinglish co-op') — or leave blank..."
+              onkeydown="if(event.key==='Enter'){ runBrainstorm(''); }"
+              class="flex-1 min-w-[240px] bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
+            />
+            <button type="button" onclick="pinCurrentSeed()" class="px-3 py-2 rounded-xl text-xs font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition">📌 Pin Vibe</button>
+            <button type="button" onclick="runBrainstorm('')" id="brainstormBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-indigo-600 to-fuchsia-600 hover:opacity-95 text-white shadow transition flex items-center space-x-1">
+              <span>✨</span> <span>Brainstorm Angles</span>
             </button>
           </div>
+
+          <!-- Creative Director 1-Line Note -->
+          <div id="brainstormSummaryBanner" class="hidden text-xs text-indigo-300 italic bg-indigo-950/40 border border-indigo-900/50 p-2.5 rounded-xl flex items-center space-x-2">
+            <span>💡</span>
+            <span id="brainstormSummaryText"></span>
+          </div>
+
+          <!-- 4 Clickable Brainstorm Angle Cards -->
+          <div id="brainstormAnglesGrid" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 pt-1"></div>
         </div>
 
+        <!-- Filter bar: Region & Category & Refresh -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-zinc-950 p-4 rounded-xl border border-zinc-800">
+          <div class="flex items-center space-x-2">
+            <span class="text-xs font-bold uppercase text-zinc-400">Region:</span>
+            <button type="button" onclick="setDiscoverRegion('IN')" id="disc-reg-in" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">🇮🇳 India</button>
+            <button type="button" onclick="setDiscoverRegion('GLOBAL')" id="disc-reg-global" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 transition">🌍 Global</button>
+          </div>
+          <div class="flex items-center space-x-2">
+            <span class="text-xs font-bold uppercase text-zinc-400">Category:</span>
+            <button type="button" onclick="setDiscoverCategory('game')" id="disc-cat-game" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">🎮 Gaming</button>
+            <button type="button" onclick="setDiscoverCategory('movie')" id="disc-cat-movie" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 transition">🎬 Movies</button>
+            <button type="button" onclick="setDiscoverCategory('podcast')" id="disc-cat-podcast" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 transition">🎙️ Podcasts</button>
+          </div>
+          <button type="button" onclick="loadDiscoverCandidates(true)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 flex items-center space-x-1 transition">
+            <span>↻</span> <span>Refresh</span>
+          </button>
+        </div>
+
+        <!-- Open Explore Search Bar + Week/Month Toggle -->
+        <div class="flex flex-wrap items-center gap-2 bg-zinc-950/70 p-3 rounded-xl border border-zinc-800/80">
+          <input
+            id="discoverTopicInput"
+            type="text"
+            placeholder="Explore any niche (e.g. horror games, anime, AI startups, South thrillers)... leave blank for live trends"
+            onkeydown="if(event.key==='Enter'){ loadDiscoverCandidates(true); }"
+            class="flex-1 min-w-[220px] bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500"
+          />
+          <select id="discoverTimeframe" onchange="loadDiscoverCandidates(false)" class="bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs font-bold text-zinc-200 focus:outline-none focus:border-indigo-500">
+            <option value="week" selected>🔥 This Week</option>
+            <option value="month">📅 This Month</option>
+          </select>
+          <button type="button" onclick="loadDiscoverCandidates(true)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+            🔍 Explore
+          </button>
+        </div>
+        <div id="discoverQueriesBar" class="hidden flex flex-wrap items-center gap-1.5 text-[10px] text-zinc-400"></div>
+
+        <div id="discoverLoading" class="hidden py-12 text-center space-y-3">
+          <div class="inline-block animate-spin text-3xl">⚡</div>
+          <p class="text-sm font-semibold text-zinc-400" id="discoverLoadingText">Scouting high-velocity viral videos...</p>
+        </div>
+
+        <div id="discoverGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Dynamically populated candidate cards -->
+        </div>
+      </div>
+
+      <!-- Aspect Ratio & Reframing Layout Options -->
+      <div class="space-y-2 pt-1">
+        <label class="text-xs font-bold uppercase tracking-wider text-zinc-300 flex items-center justify-between">
+          <span>2. Video Aspect Ratio & Layout (16:9 Widescreen to 9:16 Shorts)</span>
+          <span class="text-[11px] font-normal text-indigo-400" id="styleDescription">Widescreen 16:9 centered with blurred background</span>
+        </label>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
+          <button type="button" onclick="setStyle('blur')" id="btn-blur" class="style-btn px-3 py-3 rounded-xl border border-indigo-500 bg-indigo-500/10 text-indigo-300 text-xs font-semibold flex items-center space-x-2 transition">
+            <span class="text-base">🌫️</span>
+            <div class="text-left">
+              <div class="font-bold">Blurred Canvas</div>
+              <div class="text-[10px] text-indigo-400/80">Full 16:9 frame in 9:16 (Best for Movies/Games)</div>
+            </div>
+          </button>
+          <button type="button" onclick="setStyle('square')" id="btn-square" class="style-btn px-3 py-3 rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs font-semibold flex items-center space-x-2 transition hover:border-zinc-700">
+            <span class="text-base">⏹️</span>
+            <div class="text-left">
+              <div class="font-bold">Square Frame</div>
+              <div class="text-[10px] text-zinc-500">1:1 square with blurred background</div>
+            </div>
+          </button>
+          <button type="button" onclick="setStyle('smart')" id="btn-smart" class="style-btn px-3 py-3 rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs font-semibold flex items-center space-x-2 transition hover:border-zinc-700">
+            <span class="text-base">🎯</span>
+            <div class="text-left">
+              <div class="font-bold">Face Tracking Crop</div>
+              <div class="text-[10px] text-zinc-500">Auto-centers faces in 9:16</div>
+            </div>
+          </button>
+          <button type="button" onclick="setStyle('fit')" id="btn-fit" class="style-btn px-3 py-3 rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs font-semibold flex items-center space-x-2 transition hover:border-zinc-700">
+            <span class="text-base">⬛</span>
+            <div class="text-left">
+              <div class="font-bold">Cinematic Fit</div>
+              <div class="text-[10px] text-zinc-500">Black bars top/bottom</div>
+            </div>
+          </button>
+          <button type="button" onclick="setStyle('split_game')" id="btn-split_game" class="style-btn px-3 py-3 rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs font-semibold flex items-center space-x-2 transition hover:border-zinc-700">
+            <span class="text-base">🎮</span>
+            <div class="text-left">
+              <div class="font-bold">Gaming Split</div>
+              <div class="text-[10px] text-zinc-500">Facecam Top + Gameplay 16:9</div>
+            </div>
+          </button>
+          <button type="button" onclick="setStyle('center')" id="btn-center" class="style-btn px-3 py-3 rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs font-semibold flex items-center space-x-2 transition hover:border-zinc-700">
+            <span class="text-base">📐</span>
+            <div class="text-left">
+              <div class="font-bold">Direct Center Crop</div>
+              <div class="text-[10px] text-zinc-500">Crops center 9:16 vertical</div>
+            </div>
+          </button>
+          <button type="button" onclick="setStyle('landscape')" id="btn-landscape" class="style-btn px-3 py-3 rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs font-semibold flex items-center space-x-2 transition hover:border-zinc-700">
+            <span class="text-base">🖥️</span>
+            <div class="text-left">
+              <div class="font-bold">Original 16:9</div>
+              <div class="text-[10px] text-zinc-500">Preserve widescreen (1920x1080)</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Settings Grid: Clip Count, Subtitle Style, Language & Color (Clean 2x2 Grid) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
+        
         <!-- Clip Count Selector -->
         <div class="space-y-2">
-          <label class="text-xs font-bold uppercase tracking-wider text-zinc-300">Viral Moments to Extract</label>
+          <label class="text-xs font-bold uppercase tracking-wider text-zinc-300">Clips to Extract</label>
           <div class="grid grid-cols-5 gap-2">
             <button type="button" onclick="setClipCount(0)" id="clips-auto" class="clip-btn px-2.5 py-2.5 rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs font-semibold flex items-center justify-center space-x-1 transition hover:border-zinc-700 col-span-5">
               <span>🔥</span>
@@ -170,25 +349,66 @@
           </div>
         </div>
 
+        <!-- Subtitle Styling -->
+        <div class="space-y-2">
+          <label class="text-xs font-bold uppercase tracking-wider text-zinc-300">Subtitle Style</label>
+          <div class="grid grid-cols-1 gap-2">
+            <button type="button" onclick="setSubtitleStyle('karaoke')" id="sub-karaoke" class="sub-btn px-3 py-2 rounded-xl border border-indigo-500 bg-indigo-500/10 text-indigo-300 text-xs font-semibold flex items-center justify-between transition">
+              <span>🔥 Animated Karaoke (Hormozi)</span>
+              <span class="text-[10px] text-indigo-400">Word-by-word</span>
+            </button>
+            <button type="button" onclick="setSubtitleStyle('minimal')" id="sub-minimal" class="sub-btn px-3 py-2 rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs font-semibold flex items-center justify-between transition hover:border-zinc-700">
+              <span>💬 Minimal Bottom Text</span>
+              <span class="text-[10px] text-zinc-500">Unobtrusive HUD</span>
+            </button>
+            <button type="button" onclick="setSubtitleStyle('none')" id="sub-none" class="sub-btn px-3 py-2 rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs font-semibold flex items-center justify-between transition hover:border-zinc-700">
+              <span>🚫 Clean Video (No Captions)</span>
+              <span class="text-[10px] text-zinc-500">Pure clip</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Subtitle Language Toggle -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold uppercase tracking-wider text-zinc-300">Subtitle Language</label>
+            <span class="text-[10px] text-indigo-400 font-mono">Original Audio Mode</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="setSubtitleLanguage('hinglish')" id="lang-hinglish" class="lang-btn px-3 py-2.5 rounded-xl border border-indigo-500 bg-indigo-500/10 text-indigo-300 text-xs font-semibold flex flex-col items-start transition text-left">
+              <span class="font-bold flex items-center space-x-1.5">
+                <span>🇮🇳</span> <span>Hinglish (Native)</span>
+              </span>
+              <span class="text-[10px] text-zinc-400 mt-0.5 line-clamp-1">For Hindi & Hinglish commentary</span>
+            </button>
+            <button type="button" onclick="setSubtitleLanguage('english')" id="lang-english" class="lang-btn px-3 py-2.5 rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs font-semibold flex flex-col items-start transition hover:border-zinc-700 text-left">
+              <span class="font-bold flex items-center space-x-1.5">
+                <span>🌐</span> <span>English (Native)</span>
+              </span>
+              <span class="text-[10px] text-zinc-400 mt-0.5 line-clamp-1">For English speech & gameplay</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Subtitle Color Preset -->
         <div class="space-y-2">
-          <label class="text-xs font-bold uppercase tracking-wider text-zinc-300">Karaoke Caption Highlight</label>
+          <label class="text-xs font-bold uppercase tracking-wider text-zinc-300">Caption Highlight Color</label>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="setColor('&H0000FFFF&')" id="color-yellow" class="color-btn px-3 py-2.5 rounded-xl border border-yellow-500 bg-yellow-500/10 text-yellow-300 text-xs font-semibold flex items-center justify-center space-x-1.5 transition">
+            <button type="button" onclick="setColor('&H0000FFFF&')" id="color-yellow" class="color-btn px-3 py-2 rounded-xl border border-yellow-500 bg-yellow-500/10 text-yellow-300 text-xs font-semibold flex items-center justify-center space-x-1.5 transition">
               <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
-              <span>Hormozi Yellow</span>
+              <span>Yellow</span>
             </button>
-            <button type="button" onclick="setColor('&H002EFC2E&')" id="color-green" class="color-btn px-3 py-2.5 rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs font-semibold flex items-center justify-center space-x-1.5 transition hover:border-zinc-700">
+            <button type="button" onclick="setColor('&H002EFC2E&')" id="color-green" class="color-btn px-3 py-2 rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs font-semibold flex items-center justify-center space-x-1.5 transition hover:border-zinc-700">
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-              <span>Emerald Green</span>
+              <span>Emerald</span>
             </button>
-            <button type="button" onclick="setColor('&H00FFFF00&')" id="color-cyan" class="color-btn px-3 py-2.5 rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs font-semibold flex items-center justify-center space-x-1.5 transition hover:border-zinc-700">
+            <button type="button" onclick="setColor('&H00FFFF00&')" id="color-cyan" class="color-btn px-3 py-2 rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs font-semibold flex items-center justify-center space-x-1.5 transition hover:border-zinc-700">
               <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
-              <span>Electric Cyan</span>
+              <span>Cyan</span>
             </button>
-            <button type="button" onclick="setColor('&H002020FF&')" id="color-red" class="color-btn px-3 py-2.5 rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs font-semibold flex items-center justify-center space-x-1.5 transition hover:border-zinc-700">
+            <button type="button" onclick="setColor('&H002020FF&')" id="color-red" class="color-btn px-3 py-2 rounded-xl border border-zinc-800 bg-zinc-950/60 text-zinc-400 text-xs font-semibold flex items-center justify-center space-x-1.5 transition hover:border-zinc-700">
               <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-              <span>Crimson Alert</span>
+              <span>Crimson</span>
             </button>
           </div>
         </div>
@@ -201,12 +421,12 @@
         onclick="triggerGeneration()" 
         class="w-full py-4 rounded-xl font-extrabold text-white glow-button text-base flex items-center justify-center space-x-2 shadow-lg"
       >
-        <span id="generateBtnText">⚡ Generate 5 Viral Clips</span>
+        <span id="generateBtnText">⚡ Generate 5 Viral Movie Clips</span>
       </button>
 
     </div>
 
-    <!-- DUAL PROGRESS DASHBOARD (Step-by-Step + Sub-progress) -->
+    <!-- DUAL PROGRESS DASHBOARD -->
     <div id="progressCard" class="hidden bg-zinc-900/90 border border-indigo-500/30 rounded-2xl p-6 md:p-8 space-y-6 shadow-2xl backdrop-blur">
       
       <!-- 5-Step Pipeline Chips -->
@@ -221,7 +441,7 @@
         </div>
         <div id="step-chip-3" class="step-chip p-2.5 rounded-xl border step-pending flex items-center space-x-2">
           <span class="step-num w-5 h-5 rounded-full bg-zinc-800 flex items-center justify-center text-[10px]">3</span>
-          <span class="truncate">Subtitles</span>
+          <span class="truncate">Reframing</span>
         </div>
         <div id="step-chip-4" class="step-chip p-2.5 rounded-xl border step-pending flex items-center space-x-2">
           <span class="step-num w-5 h-5 rounded-full bg-zinc-800 flex items-center justify-center text-[10px]">4</span>
@@ -235,12 +455,22 @@
 
       <!-- PRIMARY PROGRESS BAR (Overall) -->
       <div class="space-y-2">
-        <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider">
-          <span class="text-zinc-300 flex items-center space-x-2">
+        <div class="flex items-center justify-between">
+          <span class="text-zinc-300 text-xs font-bold uppercase tracking-wider flex items-center space-x-2">
             <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-ping"></span>
             <span id="primaryStepLabel">Overall Progress</span>
           </span>
-          <span id="overallPercent" class="font-mono text-indigo-400">10%</span>
+          <div class="flex items-center space-x-3">
+            <span id="overallPercent" class="font-mono text-xs font-bold text-indigo-400">10%</span>
+            <button
+              type="button"
+              id="cancelMainJobBtn"
+              onclick="cancelJobById(activeJobId, this)"
+              class="px-3 py-1 rounded-lg text-[11px] font-bold bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 transition flex items-center space-x-1"
+            >
+              <span>⏹</span> <span>Cancel Job</span>
+            </button>
+          </div>
         </div>
         <div class="w-full bg-zinc-950 rounded-full h-3 overflow-hidden border border-zinc-800/80 p-0.5">
           <div id="primaryProgressBar" class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 h-full rounded-full transition-all duration-300" style="width: 10%"></div>
@@ -266,8 +496,16 @@
         <div>
           <h2 class="text-2xl font-bold tracking-tight" id="resultTitle">Generated Clips</h2>
           <p class="text-xs text-zinc-400 mt-1" id="resultSummary"></p>
-          <div id="resultFolderBadge" class="mt-2 inline-flex items-center space-x-1.5 text-xs font-mono text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-2.5 py-1 rounded-md">
-            <span>📁 Saved to:</span> <span id="resultFolderPath" class="font-bold">exports/</span>
+          <div class="mt-2 flex flex-wrap items-center gap-2">
+            <div id="resultFolderBadge" class="inline-flex items-center space-x-1.5 text-xs font-mono text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-2.5 py-1 rounded-md">
+              <span>📁 Saved to:</span> <span id="resultFolderPath" class="font-bold">exports/</span>
+            </div>
+            <div id="resultCreditBadge" class="inline-flex items-center space-x-1.5 text-xs font-mono text-indigo-300 bg-indigo-950/40 border border-indigo-800/40 px-2.5 py-1 rounded-md">
+              <span>👤 Creator:</span> <span id="resultCreator" class="font-bold">Original Creator</span>
+            </div>
+            <div class="inline-flex items-center space-x-1.5 text-xs font-mono text-amber-300 bg-amber-950/40 border border-amber-800/40 px-2.5 py-1 rounded-md">
+              <span>⚖️ Fair Use &amp; Factual Guardrails Active</span>
+            </div>
           </div>
         </div>
         <span class="text-xs font-semibold px-3 py-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-lg flex items-center space-x-1.5 self-start sm:self-auto">
@@ -283,12 +521,88 @@
 
   <script>
     let activeTab = "url";
-    let selectedStyle = "smart";
+    let selectedContentType = "movie";
+    let selectedStyle = "blur";
+    let selectedSubtitleStyle = "karaoke";
+    let selectedLanguage = "hinglish";
     let selectedColor = "&H0000FFFF&";
     let selectedClipCount = 5;
+    let selectedModel = "gemini-3.5-flash-lite";
     let activeJobId = null;
     let pollInterval = null;
     let selectedFile = null;
+
+    function setSubtitleLanguage(lang) {
+      selectedLanguage = lang;
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.remove("border-indigo-500", "bg-indigo-500/10", "text-indigo-300");
+        btn.classList.add("border-zinc-800", "bg-zinc-950/60", "text-zinc-400");
+      });
+      const activeBtn = document.getElementById("lang-" + lang);
+      if (activeBtn) {
+        activeBtn.classList.remove("border-zinc-800", "bg-zinc-950/60", "text-zinc-400");
+        activeBtn.classList.add("border-indigo-500", "bg-indigo-500/10", "text-indigo-300");
+      }
+    }
+
+    function setContentType(type) {
+      selectedContentType = type;
+      document.querySelectorAll(".genre-btn").forEach(btn => {
+        btn.classList.remove("border-indigo-500", "bg-indigo-500/10", "text-indigo-300");
+        btn.classList.add("border-zinc-800", "bg-zinc-950/60", "text-zinc-400");
+      });
+      const activeBtn = document.getElementById("genre-" + type);
+      if (activeBtn) {
+        activeBtn.classList.remove("border-zinc-800", "bg-zinc-950/60", "text-zinc-400");
+        activeBtn.classList.add("border-indigo-500", "bg-indigo-500/10", "text-indigo-300");
+      }
+      
+      // Auto-adapt default style
+      if (type === "movie" || type === "game") {
+        setStyle("blur");
+      } else {
+        setStyle("smart");
+      }
+      updateButtonText();
+    }
+
+    function setStyle(style) {
+      selectedStyle = style;
+      document.querySelectorAll(".style-btn").forEach(btn => {
+        btn.classList.remove("border-indigo-500", "bg-indigo-500/10", "text-indigo-300");
+        btn.classList.add("border-zinc-800", "bg-zinc-950/60", "text-zinc-400");
+      });
+      const activeBtn = document.getElementById("btn-" + style);
+      if (activeBtn) {
+        activeBtn.classList.remove("border-zinc-800", "bg-zinc-950/60", "text-zinc-400");
+        activeBtn.classList.add("border-indigo-500", "bg-indigo-500/10", "text-indigo-300");
+      }
+
+      const descriptions = {
+        "blur": "Full 16:9 widescreen video centered with blurred background (Best for Movies & Games)",
+        "square": "1:1 square center crop over blurred 9:16 canvas",
+        "fit": "Full 16:9 video centered with clean cinematic black bars (Letterbox)",
+        "smart": "Smart OpenCV face detection dynamically cropping 9:16 vertical on actors",
+        "split_game": "Top Facecam Zoom + Bottom 16:9 Gameplay (Streamer Layout)",
+        "center": "Direct 9:16 vertical center crop",
+        "landscape": "Preserve original 16:9 landscape aspect ratio (1920x1080)"
+      };
+      const descEl = document.getElementById("styleDescription");
+      if (descEl) descEl.innerText = descriptions[style] || "";
+    }
+
+    function setSubtitleStyle(sub) {
+      selectedSubtitleStyle = sub;
+      document.querySelectorAll(".sub-btn").forEach(btn => {
+        btn.classList.remove("border-indigo-500", "bg-indigo-500/10", "text-indigo-300");
+        btn.classList.add("border-zinc-800", "bg-zinc-950/60", "text-zinc-400");
+      });
+      const activeBtn = document.getElementById("sub-" + sub);
+      if (activeBtn) {
+        activeBtn.classList.remove("border-zinc-800", "bg-zinc-950/60", "text-zinc-400");
+        activeBtn.classList.add("border-indigo-500", "bg-indigo-500/10", "text-indigo-300");
+      }
+    }
 
     function setClipCount(count) {
       selectedClipCount = count;
@@ -308,30 +622,436 @@
     function updateButtonText() {
       const label = document.getElementById("generateBtnText");
       if (!label) return;
+      const genreLabel = selectedContentType === "movie" ? "Movie" : (selectedContentType === "game" ? "Gaming" : "Viral");
       if (selectedClipCount === 0) {
-        label.innerText = "⚡ Extract All Hotspots & Generate Shorts";
+        label.innerText = `⚡ Extract All Hotspots & Generate ${genreLabel} Shorts`;
       } else {
-        label.innerText = `⚡ Generate ${selectedClipCount} Viral Clips`;
+        label.innerText = `⚡ Generate ${selectedClipCount} ${genreLabel} Clips`;
       }
     }
 
+    let currentDiscoverRegion = 'IN';
+    let currentDiscoverCategory = 'game';
+    let discoverLoaded = false;
+
     function switchTab(tab) {
       activeTab = tab;
-      if (tab === "url") {
-        document.getElementById("tab-url").classList.add("text-indigo-400", "border-indigo-500");
-        document.getElementById("tab-url").classList.remove("text-zinc-400", "border-transparent");
-        document.getElementById("tab-upload").classList.remove("text-indigo-400", "border-indigo-500");
-        document.getElementById("tab-upload").classList.add("text-zinc-400", "border-transparent");
-        document.getElementById("urlInputContainer").classList.remove("hidden");
-        document.getElementById("fileInputContainer").classList.add("hidden");
-      } else {
-        document.getElementById("tab-upload").classList.add("text-indigo-400", "border-indigo-500");
-        document.getElementById("tab-upload").classList.remove("text-zinc-400", "border-transparent");
-        document.getElementById("tab-url").classList.remove("text-indigo-400", "border-indigo-500");
-        document.getElementById("tab-url").classList.add("text-zinc-400", "border-transparent");
-        document.getElementById("fileInputContainer").classList.remove("hidden");
-        document.getElementById("urlInputContainer").classList.add("hidden");
+      const tabs = ["url", "upload", "discover"];
+      tabs.forEach(t => {
+        const btn = document.getElementById("tab-" + t);
+        if (btn) {
+          if (t === tab) {
+            btn.classList.add("text-indigo-400", "border-indigo-500");
+            btn.classList.remove("text-zinc-400", "border-transparent");
+          } else {
+            btn.classList.remove("text-indigo-400", "border-indigo-500");
+            btn.classList.add("text-zinc-400", "border-transparent");
+          }
+        }
+      });
+
+      document.getElementById("urlInputContainer").classList.toggle("hidden", tab !== "url");
+      document.getElementById("fileInputContainer").classList.toggle("hidden", tab !== "upload");
+      document.getElementById("discoverContainer").classList.toggle("hidden", tab !== "discover");
+      document.getElementById("generateBtn").classList.toggle("hidden", tab === "discover");
+
+      if (tab === "discover") {
+        if (!discoverLoaded) {
+          loadTasteProfile();
+          loadDiscoverCandidates(false);
+        }
       }
+    }
+
+    function setDiscoverRegion(region) {
+      currentDiscoverRegion = region;
+      document.getElementById("disc-reg-in").className = region === "IN" 
+        ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition"
+        : "px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 transition";
+      document.getElementById("disc-reg-global").className = region === "GLOBAL" 
+        ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition"
+        : "px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 transition";
+      loadDiscoverCandidates(false);
+    }
+
+    function setDiscoverCategory(cat) {
+      currentDiscoverCategory = cat;
+      ["game", "movie", "podcast"].forEach(c => {
+        const btn = document.getElementById("disc-cat-" + c);
+        if (btn) {
+          btn.className = c === cat 
+            ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition"
+            : "px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 transition";
+        }
+      });
+      loadDiscoverCandidates(false);
+    }
+
+    function formatCompactNumber(num) {
+      if (!num) return "0";
+      if (num >= 1000000) return (num / 1000000).toFixed(1) + "M";
+      if (num >= 1000) return (num / 1000).toFixed(1) + "K";
+      return Math.round(num).toString();
+    }
+
+    // -------------------------------------------------------------
+    // BRAINSTORM STUDIO & TASTE PROFILE ENGINE
+    // -------------------------------------------------------------
+    let currentExploreMode = "adjacent";
+
+    function setExploreMode(mode) {
+      currentExploreMode = mode;
+      ["for_you", "adjacent", "wildcard"].forEach(m => {
+        const btn = document.getElementById("mode-" + m);
+        if (btn) {
+          if (m === mode) {
+            btn.className = "mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white transition";
+          } else {
+            btn.className = "mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-zinc-800 text-zinc-300 transition hover:bg-zinc-700";
+          }
+        }
+      });
+      runBrainstorm("");
+    }
+
+    async function loadTasteProfile() {
+      try {
+        const res = await fetch("/api/discover/profile");
+        const data = await res.json();
+        if (data.profile) {
+          renderTasteProfile(data.profile);
+        }
+        const badge = document.getElementById("tasteMemoryBadge");
+        if (badge) {
+          badge.innerText = `Learning from your clips (${data.recent_clips_count || 0} active)`;
+        }
+      } catch (e) {
+        console.error("Taste profile load error", e);
+      }
+    }
+
+    function renderTasteProfile(profile) {
+      const bar = document.getElementById("pinnedVibesBar");
+      if (!bar) return;
+      bar.innerHTML = "";
+      const vibes = profile.pinned_vibes || [];
+      if (vibes.length === 0) {
+        bar.innerHTML = `<span class="text-[11px] text-zinc-500 italic">No pinned vibes yet. Type a niche above and click 'Pin Vibe' to bias future brainstorms.</span>`;
+        return;
+      }
+      bar.innerHTML = `<span class="text-[11px] font-bold text-zinc-400 mr-1">Your Pinned Vibes:</span>`;
+      vibes.forEach(v => {
+        const chip = document.createElement("span");
+        chip.className = "inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-950/60 border border-indigo-800/40 text-indigo-300";
+        chip.innerHTML = `
+          <span>${escapeHtml(v)}</span>
+          <button onclick="unpinVibe('${escapeJs(v)}')" class="hover:text-rose-400 font-bold ml-1">✕</button>
+        `;
+        bar.appendChild(chip);
+      });
+    }
+
+    function pinCurrentSeed() {
+      const input = document.getElementById("brainstormSeedInput");
+      const val = (input?.value || "").trim();
+      if (!val) {
+        alert("Type a niche or vibe into the input box first!");
+        return;
+      }
+      sendFeedback("pin", "", "", "", val);
+      input.value = "";
+    }
+
+    function unpinVibe(vibe) {
+      sendFeedback("unpin", "", "", "", vibe);
+    }
+
+    async function sendFeedback(action, videoId = "", title = "", channel = "", vibe = "") {
+      try {
+        const res = await fetch("/api/discover/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action, video_id: videoId, title, channel, vibe })
+        });
+        const data = await res.json();
+        if (data.profile) renderTasteProfile(data.profile);
+      } catch (err) {
+        console.error("Feedback error", err);
+      }
+    }
+
+    function riffOnVideo(idx) {
+      const item = window._discoveredItems?.[idx];
+      if (!item) return;
+      const input = document.getElementById("brainstormSeedInput");
+      if (input) input.value = item.title;
+      sendFeedback("like", item.video_id, item.title, item.channel, "");
+      runBrainstorm(item.title);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function skipVideo(idx, btn) {
+      const item = window._discoveredItems?.[idx];
+      const card = btn.closest(".video-card") || btn.parentElement.parentElement.parentElement;
+      if (card) {
+        card.classList.add("opacity-30", "scale-95", "transition-all", "duration-300");
+        setTimeout(() => card.remove(), 300);
+      }
+      if (item) {
+        sendFeedback("dislike", item.video_id, item.title, item.channel, "");
+      }
+    }
+
+    async function runBrainstorm(riffFrom = "") {
+      const btn = document.getElementById("brainstormBtn");
+      const grid = document.getElementById("brainstormAnglesGrid");
+      const summaryBanner = document.getElementById("brainstormSummaryBanner");
+      const summaryText = document.getElementById("brainstormSummaryText");
+      const seedInput = document.getElementById("brainstormSeedInput");
+      const seed = (seedInput?.value || "").trim();
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<span>⏳</span> <span>Brainstorming...</span>`;
+      }
+      if (summaryBanner) summaryBanner.classList.add("hidden");
+      grid.classList.remove("hidden");
+      grid.innerHTML = `<div class="col-span-2 text-center py-6 text-zinc-400 text-xs flex items-center justify-center space-x-2">
+        <span class="animate-spin text-base">🧠</span>
+        <span>Creative Director is inventing 4 niche rabbit holes...</span>
+      </div>`;
+
+      try {
+        const res = await fetch("/api/discover/brainstorm", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            seed_thought: seed,
+            region: currentDiscoverRegion,
+            mode: currentExploreMode,
+            riff_from: riffFrom,
+            api_key: ""
+          })
+        });
+        const data = await res.json();
+        
+        // Show 1-line creative director summary note
+        if (summaryBanner && summaryText && data.board_summary) {
+          summaryText.innerText = data.board_summary;
+          summaryBanner.classList.remove("hidden");
+        }
+
+        window._brainstormAngles = data.angles || [];
+        renderBrainstormAngles(window._brainstormAngles);
+      } catch (e) {
+        grid.innerHTML = `<div class="col-span-2 text-center py-4 text-rose-400 text-xs">Error brainstorming: ${e}</div>`;
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<span>✨</span> <span>Brainstorm Angles</span>`;
+        }
+      }
+    }
+
+    function renderBrainstormAngles(angles) {
+      const grid = document.getElementById("brainstormAnglesGrid");
+      grid.innerHTML = "";
+      if (!angles || angles.length === 0) {
+        grid.innerHTML = `<div class="col-span-2 text-center py-4 text-zinc-500 text-xs">No angles generated. Try a different seed thought!</div>`;
+        return;
+      }
+
+      angles.forEach((angle, idx) => {
+        const card = document.createElement("div");
+        card.className = "bg-zinc-900/90 border border-zinc-800 hover:border-indigo-500/60 p-4 rounded-xl transition flex flex-col justify-between space-y-3";
+        
+        let tagColor = "bg-indigo-950/60 text-indigo-300 border-indigo-800/40";
+        if (angle.vibe_tag === "Wildcard") tagColor = "bg-fuchsia-950/60 text-fuchsia-300 border-fuchsia-800/40";
+        else if (angle.vibe_tag === "Matches Your Taste") tagColor = "bg-emerald-950/60 text-emerald-300 border-emerald-800/40";
+
+        card.innerHTML = `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${tagColor}">${escapeHtml(angle.vibe_tag || 'Rabbit Hole')}</span>
+              <span class="text-[10px] font-mono text-zinc-400 uppercase">${escapeHtml(angle.category || 'general')}</span>
+            </div>
+            <h4 class="font-extrabold text-sm text-white">${escapeHtml(angle.niche_title)}</h4>
+            <p class="text-xs text-zinc-300/90">${escapeHtml(angle.why_it_works)}</p>
+            <div class="pt-1">
+              <span class="text-[10px] font-mono font-bold text-amber-300 bg-amber-950/50 px-2 py-0.5 rounded border border-amber-800/40">
+                🏷️ Hook: "${escapeHtml(angle.sample_hook)}"
+              </span>
+            </div>
+          </div>
+          <button onclick="scoutAngle(${idx})" class="w-full text-xs font-bold py-2 px-3 bg-indigo-600/90 hover:bg-indigo-500 text-white rounded-lg flex items-center justify-center space-x-1.5 transition shadow">
+            <span>🔍</span> <span>Scout This Angle (3 live searches)</span>
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    async function scoutAngle(idx) {
+      const angle = window._brainstormAngles?.[idx];
+      if (!angle) return;
+
+      const loader = document.getElementById("discoverLoading");
+      const loadingText = document.getElementById("discoverLoadingText");
+      const grid = document.getElementById("discoverGrid");
+      const qBar = document.getElementById("discoverQueriesBar");
+
+      if (loadingText) loadingText.innerText = `Scouting breakout videos for angle: "${angle.niche_title}"...`;
+      loader.classList.remove("hidden");
+      grid.innerHTML = "";
+
+      const tf = document.getElementById("discoverTimeframe")?.value || "week";
+
+      try {
+        const res = await fetch("/api/discover/scout-angle", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            niche_title: angle.niche_title,
+            queries: angle.search_queries,
+            category: angle.category,
+            region: currentDiscoverRegion,
+            timeframe: tf,
+            min_score: 90,
+            api_key: ""
+          })
+        });
+        const data = await res.json();
+        loader.classList.add("hidden");
+
+        if (qBar && data.queries_used) {
+          qBar.classList.remove("hidden");
+          qBar.innerHTML = `<span class="font-bold text-zinc-500">Angle: "${escapeHtml(data.niche_title)}" | Scouted:</span> ` +
+            data.queries_used.map(q => `<span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300 font-mono">${escapeHtml(q)}</span>`).join(" ");
+        }
+
+        if (!data.items || data.items.length === 0) {
+          grid.innerHTML = `<div class="col-span-3 text-center py-8 text-zinc-500">No 90+ score candidates found for this specific angle. Try another angle!</div>`;
+          return;
+        }
+
+        renderDiscoveredCards(data.items);
+        grid.scrollIntoView({ behavior: "smooth" });
+      } catch (err) {
+        loader.classList.add("hidden");
+        grid.innerHTML = `<div class="col-span-3 text-center py-8 text-rose-400">Error scouting angle: ${err}</div>`;
+      }
+    }
+
+    // -------------------------------------------------------------
+    // VIDEO CARDS & OPEN EXPLORATION DISCOVERY
+    // -------------------------------------------------------------
+    async function loadDiscoverCandidates(refresh = false) {
+      discoverLoaded = true;
+      const loader = document.getElementById("discoverLoading");
+      const grid = document.getElementById("discoverGrid");
+      const loadingText = document.getElementById("discoverLoadingText");
+      if (loadingText) loadingText.innerText = "Scouting high-velocity breakout videos...";
+      loader.classList.remove("hidden");
+      grid.innerHTML = "";
+
+      const topicInput = document.getElementById("discoverTopicInput");
+      const topic = encodeURIComponent((topicInput ? topicInput.value : "").trim());
+      const tfSelect = document.getElementById("discoverTimeframe");
+      const tf = tfSelect ? tfSelect.value : "week";
+
+      try {
+        const res = await fetch(`/api/discover?region=${currentDiscoverRegion}&category=${currentDiscoverCategory}&timeframe=${tf}&topic=${topic}&min_score=90&refresh=${refresh}`);
+        const data = await res.json();
+        loader.classList.add("hidden");
+
+        const qBar = document.getElementById("discoverQueriesBar");
+        if (qBar && data.queries_used && data.queries_used.length) {
+          qBar.classList.remove("hidden");
+          qBar.innerHTML = `<span class="font-bold text-zinc-500">Scouted:</span> ` +
+            data.queries_used.map(q => `<span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300 font-mono">${escapeHtml(q)}</span>`).join(" ");
+        }
+
+        if (!data.items || data.items.length === 0) {
+          grid.innerHTML = `<div class="col-span-3 text-center py-8 text-zinc-500">No 90+ score candidates found right now. Hit explore or refresh to scout again.</div>`;
+          return;
+        }
+
+        renderDiscoveredCards(data.items);
+      } catch (err) {
+        loader.classList.add("hidden");
+        grid.innerHTML = `<div class="col-span-3 text-center py-8 text-rose-400">Error discovering videos: ${err}</div>`;
+      }
+    }
+
+    function renderDiscoveredCards(items) {
+      window._discoveredItems = items || [];
+      const grid = document.getElementById("discoverGrid");
+      grid.innerHTML = "";
+
+      items.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "video-card bg-zinc-950/80 border border-zinc-800 rounded-xl overflow-hidden hover:border-zinc-700 transition flex flex-col justify-between";
+        const outlierBadge = item.outlier_ratio ? `<span class="bg-amber-500/20 text-amber-300 text-[10px] font-bold px-1.5 py-0.5 rounded border border-amber-500/30">${item.outlier_ratio}x Outlier</span>` : '';
+        const heatmapBadge = item.has_heatmap ? `<span class="bg-rose-500/20 text-rose-300 text-[10px] font-bold px-1.5 py-0.5 rounded border border-rose-500/30">🔥 Heatmap Ready</span>` : '';
+        const mins = Math.round(item.duration / 60);
+
+        card.innerHTML = `
+          <div>
+            <div class="relative aspect-video bg-black">
+              <img src="${item.thumbnail}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x340/111/fff?text=Video'" />
+              <div class="absolute top-2 left-2 bg-indigo-600/90 text-white font-black text-[11px] px-2 py-0.5 rounded shadow">
+                ★ ${item.clippability_score}/100
+              </div>
+              <div class="absolute bottom-2 right-2 bg-black/80 text-zinc-300 text-[10px] font-bold px-1.5 py-0.5 rounded">
+                ${mins}m
+              </div>
+            </div>
+            <div class="p-3.5 space-y-2">
+              <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                <span class="font-bold text-zinc-300">👁️ ${formatCompactNumber(item.views)}</span>
+                <span class="text-zinc-600">•</span>
+                ${outlierBadge}
+                ${heatmapBadge ? `<span class="text-zinc-600">•</span>${heatmapBadge}` : ''}
+                <span class="text-zinc-600">•</span>
+                <span class="font-medium text-zinc-400">⚡ ${formatCompactNumber(item.views_per_hour)}/hr</span>
+              </div>
+              <h4 class="font-bold text-xs text-white line-clamp-2">${escapeHtml(item.title)}</h4>
+              <p class="text-[10px] text-zinc-400 font-medium">${escapeHtml(item.channel)}</p>
+              <p class="text-[11px] text-indigo-300/90 italic bg-indigo-950/40 p-1.5 rounded border border-indigo-900/40">${escapeHtml(item.viral_angle || '')}</p>
+            </div>
+          </div>
+          <div class="p-3.5 pt-0 space-y-1.5">
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="clipDiscoveredVideo(${idx})" class="text-xs font-bold py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg flex items-center justify-center space-x-1 transition shadow-md">
+                <span>⚡</span> <span>Clip Now</span>
+              </button>
+              <button onclick="addToBatchQueue(${idx}, this)" class="text-xs font-bold py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-lg flex items-center justify-center space-x-1 transition border border-zinc-700">
+                <span>➕</span> <span>Queue</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <button onclick="riffOnVideo(${idx})" class="py-1.5 px-2 bg-zinc-900 hover:bg-zinc-800 text-indigo-300 rounded-lg border border-indigo-900/40 flex items-center justify-center space-x-1 transition">
+                <span>✨</span> <span>Riff</span>
+              </button>
+              <button onclick="skipVideo(${idx}, this)" class="py-1.5 px-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-rose-400 rounded-lg border border-zinc-800 flex items-center justify-center space-x-1 transition">
+                <span>✕</span> <span>Skip</span>
+              </button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function clipDiscoveredVideo(idx) {
+      const item = window._discoveredItems?.[idx];
+      if (!item) return;
+      const catMap = { "game": "game", "movie": "movie", "podcast": "general" };
+      setContentType(catMap[item.category] || "general");
+      setSubtitleLanguage(item.suggested_language || "hinglish");
+      document.getElementById("videoUrl").value = item.url;
+      switchTab("url");
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function escapeHtml(str) {
@@ -359,17 +1079,6 @@
       }
     }
 
-    function setStyle(style) {
-      selectedStyle = style;
-      document.querySelectorAll(".style-btn").forEach(btn => {
-        btn.classList.remove("border-indigo-500", "bg-indigo-500/10", "text-indigo-300");
-        btn.classList.add("border-zinc-800", "bg-zinc-950/60", "text-zinc-400");
-      });
-      const activeBtn = document.getElementById("btn-" + style);
-      activeBtn.classList.remove("border-zinc-800", "bg-zinc-950/60", "text-zinc-400");
-      activeBtn.classList.add("border-indigo-500", "bg-indigo-500/10", "text-indigo-300");
-    }
-
     function setColor(color) {
       selectedColor = color;
       document.querySelectorAll(".color-btn").forEach(btn => {
@@ -383,29 +1092,34 @@
         "&H002020FF&": "color-red"
       };
       const activeBtn = document.getElementById(mapping[color]);
-      activeBtn.classList.remove("border-zinc-800", "bg-zinc-950/60", "text-zinc-400");
-      activeBtn.classList.add("border-yellow-500", "bg-yellow-500/10", "text-yellow-300");
+      if (activeBtn) {
+        activeBtn.classList.remove("border-zinc-800", "bg-zinc-950/60", "text-zinc-400");
+        activeBtn.classList.add("border-yellow-500", "bg-yellow-500/10", "text-yellow-300");
+      }
     }
 
     function updateStepChips(step) {
       for (let i = 1; i <= 5; i++) {
         const chip = document.getElementById(`step-chip-${i}`);
-        chip.className = "step-chip p-2.5 rounded-xl border flex items-center space-x-2 " + 
-          (i < step ? "step-done" : (i === step ? "step-active" : "step-pending"));
+        if (chip) {
+          chip.className = "step-chip p-2.5 rounded-xl border flex items-center space-x-2 " + 
+            (i < step ? "step-done" : (i === step ? "step-active" : "step-pending"));
+        }
       }
     }
 
     async function triggerGeneration() {
-      const btn = document.getElementById("generateBtn");
-
+      if (activeTab === "discover") {
+        return;
+      }
       if (activeTab === "url") {
         const url = document.getElementById("videoUrl").value.trim();
         if (!url) {
-          alert("Please enter a YouTube video URL!");
+          alert("Please enter a YouTube video URL or local file path!");
           return;
         }
         startJobWithUrl(url);
-      } else {
+      } else if (activeTab === "upload") {
         if (!selectedFile) {
           alert("Please select or drop a video file!");
           return;
@@ -419,6 +1133,12 @@
       btn.disabled = true;
       btn.classList.add("opacity-50", "cursor-not-allowed");
 
+      const cancelBtn = document.getElementById("cancelMainJobBtn");
+      if (cancelBtn) {
+        cancelBtn.disabled = false;
+        cancelBtn.innerHTML = `<span>⏹</span> <span>Cancel Job</span>`;
+      }
+
       document.getElementById("progressCard").classList.remove("hidden");
       document.getElementById("resultsSection").classList.add("hidden");
       updateStepChips(1);
@@ -429,7 +1149,7 @@
       document.getElementById("primaryStepLabel").innerText = "Step 1/5: Ingestion & Analysis Proxy";
       document.getElementById("primaryProgressBar").style.width = "10%";
       document.getElementById("overallPercent").innerText = "10%";
-      document.getElementById("secondaryMessage").innerText = "Connecting to YouTube stream via yt-dlp...";
+      document.getElementById("secondaryMessage").innerText = "Connecting to source stream...";
       document.getElementById("secondaryProgressBar").style.width = "10%";
       document.getElementById("secondaryPercent").innerText = "10%";
 
@@ -439,11 +1159,19 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             url: url,
+            content_type: selectedContentType,
             style: selectedStyle,
+            subtitle_style: selectedSubtitleStyle,
+            subtitle_language: selectedLanguage,
             highlight_color: selectedColor,
+            model_name: selectedModel,
             clip_count: selectedClipCount
           })
         });
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(errText || "Request failed with status " + res.status);
+        }
         const data = await res.json();
         activeJobId = data.job_id;
         startPolling(activeJobId);
@@ -461,14 +1189,17 @@
 
       const formData = new FormData();
       formData.append("video_file", file);
+      formData.append("content_type", selectedContentType);
       formData.append("style", selectedStyle);
+      formData.append("subtitle_style", selectedSubtitleStyle);
+      formData.append("subtitle_language", selectedLanguage);
       formData.append("highlight_color", selectedColor);
+      formData.append("model_name", selectedModel);
       formData.append("clip_count", selectedClipCount);
 
       const xhr = new XMLHttpRequest();
       xhr.open("POST", "/api/upload-and-generate", true);
 
-      // Track secondary upload progress
       xhr.upload.onprogress = function(e) {
         if (e.lengthComputable) {
           const pct = Math.round((e.loaded / e.total) * 100);
@@ -506,67 +1237,151 @@
       updateButtonText();
     }
 
-    function startPolling(jobId) {
-      if (pollInterval) clearInterval(pollInterval);
-      pollInterval = setInterval(async () => {
-        try {
-          const res = await fetch("/api/status/" + jobId);
-          const data = await res.json();
+    let pollTimer = null;
+    let pollController = null;
+    let queueTimer = null;
 
-          // Update Steps and Progress Bars
-          const currentStep = data.current_step || 1;
-          updateStepChips(currentStep);
-
-          document.getElementById("primaryStepLabel").innerText = data.step_name || "Processing...";
-          document.getElementById("overallPercent").innerText = Math.round(data.overall_progress || 10) + "%";
-          document.getElementById("primaryProgressBar").style.width = (data.overall_progress || 10) + "%";
-
-          let secMsg = data.secondary_message || "Working...";
-          // Stabilize fluctuating DASH download total size estimate
-          const dlMatch = secMsg.match(/Downloading 1080p:\s*([\d\.]+)%\s*\(([\d\.]+)MB\s*\/\s*([\d\.]+)MB\)/);
-          if (dlMatch) {
-            const dlMb = parseFloat(dlMatch[2]);
-            const totalMb = parseFloat(dlMatch[3]);
-            if (!window.lockedTotalMb || Math.abs(window.lockedTotalMb - totalMb) > 120) {
-              window.lockedTotalMb = totalMb;
-            }
-            const totalStr = window.lockedTotalMb >= 1000 
-              ? (window.lockedTotalMb / 1024).toFixed(2) + " GB" 
-              : Math.round(window.lockedTotalMb) + " MB";
-            const dlStr = dlMb >= 1000 
-              ? (dlMb / 1024).toFixed(2) + " GB" 
-              : dlMb.toFixed(1) + " MB";
-            secMsg = `Downloading 1080p: ${dlStr} / ~${totalStr}`;
-          }
-
-          document.getElementById("secondaryMessage").innerText = secMsg;
-          document.getElementById("secondaryPercent").innerText = Math.round(data.secondary_progress || 0) + "%";
-          document.getElementById("secondaryProgressBar").style.width = (data.secondary_progress || 0) + "%";
-
-          if (data.status === "completed") {
-            clearInterval(pollInterval);
-            renderResults(data);
-            resetBtn();
-          } else if (data.status === "failed") {
-            clearInterval(pollInterval);
-            alert("Generation failed: " + data.secondary_message);
-            resetBtn();
-          }
-        } catch (err) {
-          console.error("Polling error", err);
-        }
-      }, 2000);
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal, cache: "no-store" });
+      } finally {
+        clearTimeout(id);
+      }
     }
+
+    function stopPolling() {
+      if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
+      if (pollController) { pollController.abort(); pollController = null; }
+    }
+
+    function startPolling(jobId) {
+      stopPolling();
+      activeJobId = jobId;
+      localStorage.setItem("localreach_active_job", jobId);
+      pollOnce(jobId);
+    }
+
+    async function pollOnce(jobId) {
+      if (!jobId || jobId !== activeJobId) return;
+      if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
+
+      // Abort any hung request left over from screen sleep
+      if (pollController) pollController.abort();
+      pollController = new AbortController();
+      const abortTimer = setTimeout(() => pollController?.abort(), 8000);
+
+      try {
+        const res = await fetch("/api/status/" + jobId, { signal: pollController.signal, cache: "no-store" });
+        if (!res.ok) {
+          if (res.status === 404) {
+            localStorage.removeItem("localreach_active_job");
+            activeJobId = null;
+            resetBtn();
+            return;
+          }
+          throw new Error("Status HTTP " + res.status);
+        }
+        const data = await res.json();
+
+        updateStepChips(data.current_step || 1);
+        document.getElementById("primaryStepLabel").innerText = data.step_name || "Processing...";
+        const ov = Math.round(data.overall_progress || 0);
+        document.getElementById("overallPercent").innerText = ov + "%";
+        document.getElementById("primaryProgressBar").style.width = ov + "%";
+
+        const sec = Math.round(data.secondary_progress || 0);
+        document.getElementById("secondaryMessage").innerText = data.secondary_message || "Working...";
+        document.getElementById("secondaryPercent").innerText = sec + "%";
+        document.getElementById("secondaryProgressBar").style.width = sec + "%";
+
+        if (data.status === "completed") {
+          localStorage.removeItem("localreach_active_job");
+          activeJobId = null;
+          renderResults(data);
+          resetBtn();
+          refreshQueueState();
+          return;
+        }
+        if (data.status === "cancelled") {
+          localStorage.removeItem("localreach_active_job");
+          activeJobId = null;
+          document.getElementById("progressCard").classList.add("hidden");
+          resetBtn();
+          refreshQueueState();
+          return;
+        }
+        if (data.status === "failed") {
+          localStorage.removeItem("localreach_active_job");
+          activeJobId = null;
+          alert("Generation failed: " + data.secondary_message);
+          resetBtn();
+          refreshQueueState();
+          return;
+        }
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          console.warn("Polling transient retry:", err.message);
+        }
+      } finally {
+        clearTimeout(abortTimer);
+      }
+
+      // Self-scheduling next poll (never overlaps, survives timer throttling)
+      if (activeJobId === jobId) {
+        pollTimer = setTimeout(() => pollOnce(jobId), 1500);
+      }
+    }
+
+    async function cancelJobById(jobId, btn) {
+      if (!jobId) return;
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = "Stopping...";
+      }
+      try {
+        await fetchWithTimeout(`/api/cancel/${jobId}`, { method: "POST" }, 5000);
+        refreshQueueState();
+        if (jobId === activeJobId) {
+          pollOnce(jobId);
+        }
+      } catch (e) {
+        console.error("Cancel request error:", e);
+      }
+    }
+
+    function focusQueuedJob(jobId) {
+      showProgressUI();
+      toggleQueueDrawer();
+      startPolling(jobId);
+    }
+
+    // INSTANT RESYNC ON MONITOR WAKE, TAB FOCUS, OR NETWORK RECONNECT
+    function resyncOnWake() {
+      if (document.visibilityState === "hidden") return;
+      refreshQueueState();
+      if (activeJobId) {
+        pollOnce(activeJobId);
+      }
+    }
+    document.addEventListener("visibilitychange", resyncOnWake);
+    window.addEventListener("focus", resyncOnWake);
+    window.addEventListener("online", resyncOnWake);
 
     function renderResults(jobData) {
       document.getElementById("progressCard").classList.add("hidden");
       document.getElementById("resultsSection").classList.remove("hidden");
 
       const results = jobData.results;
+      window._renderedClips = results.clips || [];
+
       document.getElementById("resultTitle").innerText = results.title || "Generated Viral Clips";
       document.getElementById("resultSummary").innerText = results.summary || "";
+      if (results.creator) {
+        document.getElementById("resultCreator").innerText = results.creator;
+      }
 
-      // Display formatted folder path
       const exportBase = jobData.export_dir || `/exports/${jobData.job_id}`;
       const displayPath = exportBase.replace(/^\/exports\//, "exports/");
       document.getElementById("resultFolderPath").innerText = displayPath;
@@ -574,15 +1389,15 @@
       const grid = document.getElementById("clipsGrid");
       grid.innerHTML = "";
 
-      results.clips.forEach(clip => {
+      (results.clips || []).forEach((clip, idx) => {
         const videoSrc = `${exportBase}/${clip.filename}`;
         const card = document.createElement("div");
         card.className = "bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden flex flex-col shadow-lg";
 
         card.innerHTML = `
-          <!-- 9:16 Video Player -->
+          <!-- Video Player -->
           <div class="relative bg-black aspect-[9/16] w-full">
-            <video src="${videoSrc}" controls preload="metadata" class="w-full h-full object-cover"></video>
+            <video src="${videoSrc}" controls preload="metadata" class="w-full h-full object-contain"></video>
             <div class="absolute top-3 left-3 bg-indigo-600/90 backdrop-blur text-white font-black text-xs px-2.5 py-1 rounded-md shadow">
               ★ Score: ${clip.viral_score}/100
             </div>
@@ -593,29 +1408,69 @@
 
           <!-- Metadata & Actions -->
           <div class="p-4 space-y-3 flex-1 flex flex-col justify-between">
-            <div>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-400">Burned Hook</span>
-              <p class="font-bold text-xs text-white line-clamp-1">${escapeHtml(clip.hook_banner)}</p>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-400">Grounded Hook Banner</span>
+                <span class="text-[10px] font-semibold text-emerald-400 bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-800/40">✓ Guardrail Grounded</span>
+              </div>
+              <p class="font-black text-sm text-white tracking-wide">${escapeHtml(clip.hook_banner)}</p>
+              <p class="text-xs text-zinc-300 font-semibold mt-1">${escapeHtml(clip.yt_shorts_title)}</p>
+              ${clip.hook_rationale ? `<p class="text-[11px] text-zinc-400 mt-1 italic border-l-2 border-indigo-500/40 pl-2 py-0.5">${escapeHtml(clip.hook_rationale)}</p>` : ''}
+
+              <!-- 4-Pillar Virality Breakdown Card -->
+              <div class="grid grid-cols-2 gap-1.5 bg-zinc-950/80 p-2 rounded-xl border border-zinc-800 text-[10px] pt-1.5">
+                <div class="flex items-center justify-between px-1">
+                  <span class="text-zinc-500 font-semibold">🎯 3s Hook</span>
+                  <span class="font-black text-indigo-400">${clip.hook_score || 85}/100</span>
+                </div>
+                <div class="flex items-center justify-between px-1">
+                  <span class="text-zinc-500 font-semibold">⏱️ Pacing</span>
+                  <span class="font-black text-blue-400">${clip.pacing_score || 85}/100</span>
+                </div>
+                <div class="flex items-center justify-between px-1">
+                  <span class="text-zinc-500 font-semibold">🚀 DM Sends</span>
+                  <span class="font-black text-pink-400">${clip.shareability_score || 85}/100</span>
+                </div>
+                <div class="flex items-center justify-between px-1">
+                  <span class="text-zinc-500 font-semibold">🔁 Payoff</span>
+                  <span class="font-black text-emerald-400">${clip.satisfaction_score || 85}/100</span>
+                </div>
+              </div>
             </div>
 
             <div class="space-y-1.5 pt-2">
-              <button onclick="copyToClipboard('${escapeJs(clip.yt_shorts_title)}', this)" class="w-full text-xs font-semibold py-2 px-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-lg flex items-center justify-center space-x-1 transition">
+              <button onclick="copyClipField(${idx}, 'yt_shorts_title', this)" class="w-full text-xs font-semibold py-2 px-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-lg flex items-center justify-center space-x-1 transition">
                 <span>📋</span> <span>Copy Shorts Title</span>
               </button>
-              <button onclick="copyToClipboard('${escapeJs(clip.ig_caption)}', this)" class="w-full text-xs font-semibold py-2 px-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-lg flex items-center justify-center space-x-1 transition">
+              <button onclick="copyClipField(${idx}, 'ig_caption', this)" class="w-full text-xs font-semibold py-2 px-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-lg flex items-center justify-center space-x-1 transition">
                 <span>📋</span> <span>Copy IG/FB SEO Caption</span>
               </button>
-              <button onclick="copyToClipboard('${escapeJs(clip.yt_studio_tags.join(', '))}', this)" class="w-full text-xs font-semibold py-2 px-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-lg flex items-center justify-center space-x-1 transition">
+              <button onclick="copyClipField(${idx}, 'yt_studio_tags', this)" class="w-full text-xs font-semibold py-2 px-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-lg flex items-center justify-center space-x-1 transition">
                 <span>📋</span> <span>Copy YT Studio Tags</span>
               </button>
-              <a href="${encodeURI(videoSrc)}" download class="w-full text-xs font-bold py-2 px-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg flex items-center justify-center space-x-1 transition block text-center">
-                <span>⬇️</span> <span>Download 9:16 MP4</span>
-              </a>
+              <div class="grid grid-cols-2 gap-1.5">
+                <a href="${encodeURI(videoSrc)}" download class="text-xs font-bold py-2 px-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg flex items-center justify-center space-x-1 transition text-center">
+                  <span>⬇️</span> <span>Download MP4</span>
+                </a>
+                <a href="${encodeURI(videoSrc.replace('.mp4', '_thumb.jpg'))}" download class="text-xs font-bold py-2 px-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-lg flex items-center justify-center space-x-1 transition text-center">
+                  <span>🖼️</span> <span>Cover JPG</span>
+                </a>
+              </div>
             </div>
           </div>
         `;
         grid.appendChild(card);
       });
+    }
+
+    function copyClipField(idx, field, btn) {
+      if (!window._renderedClips || !window._renderedClips[idx]) return;
+      const clip = window._renderedClips[idx];
+      let val = "";
+      if (field === "yt_shorts_title") val = clip.yt_shorts_title || "";
+      else if (field === "ig_caption") val = clip.ig_caption || "";
+      else if (field === "yt_studio_tags") val = (clip.yt_studio_tags || []).join(", ");
+      copyToClipboard(val, btn);
     }
 
     function escapeJs(str) {
@@ -632,6 +1487,247 @@
         btn.classList.remove("bg-emerald-600", "text-white");
       }, 1500);
     }
+
+    // Batch Queue Management
+    function toggleQueueDrawer() {
+      const drawer = document.getElementById("queueDrawer");
+      drawer.classList.toggle("hidden");
+      if (!drawer.classList.contains("hidden")) {
+        refreshQueueState();
+      }
+    }
+
+    async function viewCompletedJob(jobId) {
+      try {
+        const res = await fetch(`/api/status/${jobId}`);
+        if (!res.ok) throw new Error("Job not found");
+        const data = await res.json();
+        if (data.results) {
+          renderResults(data);
+          toggleQueueDrawer();
+          const resultsEl = document.getElementById("resultsSection");
+          if (resultsEl) resultsEl.scrollIntoView({ behavior: "smooth" });
+        } else {
+          alert("Job results not available yet.");
+        }
+      } catch (err) {
+        alert("Could not load job results: " + err);
+      }
+    }
+
+    async function refreshQueueState() {
+      try {
+        const res = await fetchWithTimeout("/api/queue", {}, 5000);
+        if (!res.ok) return;
+        const data = await res.json();
+        const items = data.items || [];
+        
+        // Count active/queued items
+        const pending = items.filter(x => x.queue_status === "queued" || x.queue_status === "running").length;
+        const countBadge = document.getElementById("queueCountBadge");
+        if (countBadge) countBadge.innerText = pending;
+        
+        const list = document.getElementById("queueItemsList");
+        if (!list) return;
+        if (items.length === 0) {
+          list.innerHTML = `<div class="text-xs text-zinc-500 text-center py-8">Queue is empty. Click "+ Queue" on Discover cards.</div>`;
+          return;
+        }
+
+        list.innerHTML = "";
+        [...items].reverse().forEach(item => {
+          const div = document.createElement("div");
+          div.className = "bg-zinc-900/80 border border-zinc-800 p-3 rounded-xl text-xs space-y-2";
+          
+          const pct = Math.round(item.overall_progress || (item.queue_status === "done" ? 100 : 0));
+          const isRunning = item.queue_status === "running";
+          const isQueued = item.queue_status === "queued";
+          
+          let statusColor = "text-zinc-400 bg-zinc-800";
+          if (isRunning) statusColor = "text-amber-400 bg-amber-950/60 border border-amber-800/40";
+          else if (item.queue_status === "done") statusColor = "text-emerald-400 bg-emerald-950/60 border border-emerald-800/40";
+          else if (item.queue_status === "cancelled") statusColor = "text-zinc-400 bg-zinc-800 border border-zinc-700";
+          else if (item.queue_status && item.queue_status.startsWith("failed")) statusColor = "text-rose-400 bg-rose-950/60 border border-rose-800/40";
+
+          const displayTitle = item.title || item.url;
+          
+          const progressHtml = (isRunning || isQueued) ? `
+            <div class="space-y-1 pt-1">
+              <div class="flex items-center justify-between text-[10px]">
+                <span class="text-zinc-400 truncate max-w-[260px]">${escapeHtml(item.secondary_message || item.step_name || "Waiting in queue...")}</span>
+                <span class="font-mono font-bold ${isRunning ? 'text-indigo-400' : 'text-zinc-500'}">${pct}%</span>
+              </div>
+              <div class="w-full bg-zinc-950 rounded-full h-1.5 overflow-hidden border border-zinc-800">
+                <div class="${isRunning ? 'bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500' : 'bg-zinc-700'} h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          ` : "";
+
+          const actionBtns = `
+            ${isRunning ? `<button onclick="focusQueuedJob('${item.job_id}')" class="text-[10px] font-bold py-1 px-2 bg-zinc-800 hover:bg-zinc-700 text-indigo-300 rounded-md transition">👁 Watch</button>` : ""}
+            ${(isRunning || isQueued) ? `<button onclick="cancelJobById('${item.job_id}', this)" class="text-[10px] font-bold py-1 px-2 bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white rounded-md border border-rose-500/30 transition">${isRunning ? '⏹ Cancel' : '✕ Remove'}</button>` : ""}
+            ${item.queue_status === "done" ? `<button onclick="viewCompletedJob('${item.job_id}')" class="text-[10px] font-bold py-1 px-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-md transition">🎬 View Clips</button>` : ""}
+          `;
+
+          div.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-white truncate max-w-[200px]" title="${escapeHtml(displayTitle)}">${escapeHtml(displayTitle)}</span>
+              <div class="flex items-center space-x-1.5 shrink-0">
+                <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded ${statusColor}">${escapeHtml(item.queue_status)}</span>
+                ${actionBtns}
+              </div>
+            </div>
+            ${progressHtml}
+            <div class="text-[10px] text-zinc-400 flex items-center space-x-2">
+              <span>Genre: <strong class="text-zinc-300">${item.content_type}</strong></span>
+              <span>•</span>
+              <span class="font-mono text-zinc-500">${item.job_id}</span>
+            </div>
+          `;
+          list.appendChild(div);
+        });
+      } catch (e) {
+        console.error("Queue state error", e);
+      }
+    }
+
+    async function addToBatchQueue(arg1, arg2, arg3, arg4) {
+      let url, category, language, btn;
+      if (typeof arg1 === "number" || (typeof arg1 === "string" && !isNaN(parseInt(arg1)) && arg1.length < 10 && !arg1.startsWith("http"))) {
+        const idx = parseInt(arg1);
+        const item = window._discoveredItems?.[idx];
+        if (!item) return;
+        url = item.url;
+        category = item.category;
+        language = item.suggested_language || selectedLanguage || "hinglish";
+        btn = arg2;
+      } else {
+        url = arg1;
+        category = arg2;
+        language = arg3 || selectedLanguage || "hinglish";
+        btn = arg4;
+      }
+
+      const catMap = { "game": "game", "movie": "movie", "podcast": "general" };
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<span>⏳</span> <span>Queuing...</span>`;
+      }
+      try {
+        const res = await fetch("/api/queue/add", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url: url,
+            content_type: catMap[category] || "general",
+            style: selectedStyle,
+            subtitle_style: selectedSubtitleStyle,
+            highlight_color: selectedColor,
+            model_name: selectedModel,
+            gemini_api_key: "",
+            force_local: false,
+            clip_count: selectedClipCount,
+            subtitle_language: language || "hinglish"
+          })
+        });
+        const data = await res.json();
+        if (btn) {
+          btn.innerHTML = `<span>✓</span> <span>Queued (#${data.queue_position})</span>`;
+          btn.classList.add("bg-emerald-600", "text-white");
+        }
+        refreshQueueState();
+      } catch (err) {
+        if (btn) {
+          btn.innerHTML = `<span>✕</span> <span>Failed</span>`;
+          btn.disabled = false;
+        }
+      }
+    }
+
+    // Auto-load most recent completed batch on page load & wire event listeners
+    window.addEventListener("DOMContentLoaded", async () => {
+      // Wire drag-and-drop on #dropZone
+      const dropZone = document.getElementById("dropZone");
+      if (dropZone) {
+        ["dragenter", "dragover"].forEach(evt => {
+          dropZone.addEventListener(evt, e => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropZone.classList.add("border-indigo-500", "bg-indigo-950/20");
+          });
+        });
+        ["dragleave", "drop"].forEach(evt => {
+          dropZone.addEventListener(evt, e => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropZone.classList.remove("border-indigo-500", "bg-indigo-950/20");
+          });
+        });
+        dropZone.addEventListener("drop", e => {
+          const files = e.dataTransfer && e.dataTransfer.files;
+          if (files && files.length > 0) {
+            handleFileSelected({ target: { files } });
+          }
+        });
+      }
+
+      // Initial queue check & auto-reconnect
+      async function scheduleQueuePoll() {
+        if (queueTimer) clearTimeout(queueTimer);
+        await refreshQueueState();
+        const drawerOpen = !document.getElementById("queueDrawer").classList.contains("hidden");
+        const hasActive = Boolean(activeJobId);
+        const delay = (drawerOpen || hasActive) ? 2500 : 6000;
+        queueTimer = setTimeout(scheduleQueuePoll, delay);
+      }
+
+      // Check if an active or queued job is already running on the server
+      try {
+        const qRes = await fetchWithTimeout("/api/queue", {}, 4000);
+        if (qRes.ok) {
+          const qData = await qRes.json();
+          const runningJobId = qData.active_job_id;
+          const savedJobId = localStorage.getItem("localreach_active_job");
+          const candidateJobId = runningJobId || savedJobId;
+
+          if (candidateJobId) {
+            const sRes = await fetchWithTimeout(`/api/status/${candidateJobId}`, {}, 4000);
+            if (sRes.ok) {
+              const sData = await sRes.json();
+              if (sData.status === "processing" || sData.status === "queued" || sData.status === "running") {
+                showProgressUI();
+                startPolling(candidateJobId);
+              } else if (sData.status === "completed" && sData.results) {
+                renderResults(sData);
+              }
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Could not check active queue on load:", err);
+      }
+
+      scheduleQueuePoll();
+
+      try {
+        const res = await fetchWithTimeout("/api/history", {}, 4000);
+        if (res.ok) {
+          const history = await res.json();
+          if (history && history.length > 0 && !activeJobId && document.getElementById("resultsSection").classList.contains("hidden")) {
+            const latest = history[0];
+            const statusRes = await fetchWithTimeout(`/api/status/${latest.job_id}`, {}, 4000);
+            if (statusRes.ok) {
+              const statusData = await statusRes.json();
+              if (statusData && statusData.status === "completed" && statusData.results) {
+                renderResults(statusData);
+              }
+            }
+          }
+        }
+      } catch (err) {
+        console.log("No previous history loaded", err);
+      }
+    });
   </script>
 
 </body>

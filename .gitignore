@@ -22,6 +22,7 @@ __pycache__/
 downloads/
 exports/
 temp/
+data/
 *.mp4
 *.mkv
 *.mov
@@ -42,3 +43,5 @@ temp/
 .DS_Store
 Thumbs.db
 *.log
+scratch/
+repomix-output.xml

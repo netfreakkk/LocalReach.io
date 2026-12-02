@@ -1,25 +1,61 @@
-# ⚡ LocalReach.io (AI Shorts & Reels Studio)
+# ⚡ LocalReach.io (AI Shorts & Reels Studio v3.0)
 
-A local-first, GPU-accelerated video repurposing engine powered by **Google Gemini Multimodal AI**, **OpenCV Haar Cascade Face Tracking**, **Faster-Whisper**, and **NVIDIA RTX NVENC**.
+A local-first, GPU-accelerated video repurposing engine powered by **Google Gemini 3.5 Flash-Lite**, **OpenCV Haar Cascade Face Tracking**, **Faster-Whisper (CUDA large-v3-turbo / medium)**, and **NVIDIA RTX NVENC**.
 
-Feed it any YouTube URL or local long-form video, and it automatically extracts narrative-complete vertical 9:16 Shorts/Reels with:
-- **🎯 Dynamic Face Tracking & Smart Reframing:** Automatically centers active speakers using ultra-fast local OpenCV Haar Cascade detection (200+ FPS) or dual-speaker podcast split-screen.
-- **✨ Animated Karaoke Subtitles:** Hormozi-style word-by-word active highlighting with pop-scale animation and translucent dark glassmorphism top hook pill.
-- **🌐 Strict Latin / Hinglish Transliteration:** Automatically translates Hindi/Urdu/multilingual speech into clean English with phonetic Roman Hinglish—preventing broken unicode scripts.
-- **✂️ Natural Speech Boundary Snapping:** Eliminates dead air and trailing awkward silence by dynamically cutting at natural phrase boundaries and applying soft audio fade-outs.
-- **🔥 YouTube Hotspot & Chapter Detection:** Extracts audience retention peaks directly from YouTube's "Most Replayed" heatmaps and chapter markers.
-- **📁 Date-Organized Export Management:** Automatically groups rendered clips into clean chronological date folders (`exports/YYYY-MM-DD/HH-MM-SS_<Title>/`) with one-click download buttons.
-- **🚀 Algorithm Hijack Post Pack:** Generates copy-paste ready YouTube Shorts titles, Instagram/Facebook SEO search paragraphs, and YouTube Studio keyword tags in `POST_PACK.md`.
+Feed it any YouTube URL or local long-form video (Movies, Gameplay recordings, Podcasts, Talks), or scout high-velocity videos directly in the **Discover Viral** tab. LocalReach automatically extracts narrative-complete vertical 9:16 Shorts/Reels with:
+
+- **🧠 Brainstorm Studio & Open Exploration Discovery:**
+  - **3 Creative Exploration Modes:**
+    - `🎯 My Taste`: Deep-dives into your established preferences, favorite games, and past winning clip angles.
+    - `🧭 Adjacent`: Scouts logically adjacent subcultures, emerging creator formats, and crossover niches.
+    - `🎲 Wildcard`: Discovers high-virality, unexpected concepts, contrarian takes, and off-beat viral hooks.
+  - **Live Google Trends RSS Scout:** Zero-API-key real-time trend ingestion (`trends.google.com/trending/rss`) for India (🇮🇳) and Global (🌍).
+  - **Zero Hardcoded Channels:** 100% dynamic, channel-agnostic search query generation via Gemini 3.5 Flash-Lite.
+  - **YouTube Breakout Velocity Sorting:** Single-encoded protobuf filters (`sp=CAMSBAgDEAE%3D` / `sp=CAMSBAgEEAE%3D`) forcing YouTube to surface This Week / This Month breakout videos sorted strictly by view count velocity.
+  - **1-Video-Per-Channel Diversity Cap:** Guarantees 9 completely distinct creators per discovery grid with refresh rotation.
+  - **Custom Topic Exploration:** Enter any custom niche (e.g. `"horror games"`, `"anime ending explained"`, `"AI startups"`) to scout on demand.
+  - **💾 Local Taste Profile Memory (`data/taste_profile.json`):** Thread-safe atomic memory that auto-learns from your rendered `exports/` and interactive feedback (**✨ Riff**, **✕ Skip**, **📌 Pin Vibe**), steering Gemini to surface what you love while avoiding what you dislike.
+- **🔥 Multi-Video Batch Queue:**
+  - One-click **+ Queue** button on discovered candidate cards or custom URLs to process multiple videos sequentially in the background hands-free.
+  - Live Queue Drawer with real-time status tracking (`queued`, `running`, `done`, `failed`) and one-click **🎬 View Clips** instant handoff.
+- **🎬 Genre-Adaptive Intelligence (Movies, Gaming & Podcasts):**
+  - **Movies & Cinema:** Detects iconic confrontation dialogues, emotional climaxes, plot twists, and famous scene quotes with movie-tailored SEO tags and curiosity hooks.
+  - **Gaming & Esports:** Extracts 1v4/1v5 clutch moments, insane snipes, hilarious fails, boss fights, and hype gameplay highlights with gaming tags and streamer voice isolation.
+  - **Podcasts & Talks:** Finds self-contained questions, mind-opening facts, and thought leadership hooks.
+- **📐 16:9 to 9:16 Aspect Ratio Reframing Options:**
+  - **🌫️ Blurred Canvas (Recommended for Movies & Games):** Preserves the full 16:9 widescreen frame in the center while dynamically blurring the top and bottom canvas—preventing any chopped gameplay HUD or cinematic framing!
+  - **⏹️ Smart Square Frame:** 1:1 square crop dynamically tracking speaker faces with blurred 9:16 canvas.
+  - **⬛ Cinematic Fit:** Centers 16:9 video with clean black bars (Letterbox).
+  - **🎮 Gaming Split:** Top Facecam Zoom + Bottom 16:9 Gameplay (Streamer layout).
+  - **🎯 Face Track Crop:** Auto-centers active faces in vertical 9:16 via OpenCV Haar Cascade.
+  - **📐 Direct Center Crop:** Straight 9:16 center slice.
+  - **🖥️ Original 16:9 Landscape:** Exports in standard 1920x1080 widescreen for standard YouTube/X posts.
+- **✨ Subtitles & Speech Isolation:**
+  - **🇮🇳 Colloquial Hinglish & 🌐 English Translation:** Native transcription routing (`large-v3-turbo` for Hinglish, `medium` for English translation) with Pydantic structured refinement (`SegmentFixList`) for 0ms drift.
+  - **🎙️ Streamer-Only Voice Isolation:** RMS gating filters out quiet in-game NPC dialogue; optional Demucs vocal separation offloads from CUDA to safeguard RTX VRAM.
+  - **🔥 Animated Karaoke (Hormozi):** Active word-by-word pop-scale highlighting with pause-aware chunking and customizable color palette.
+  - **💬 Minimal Bottom:** Smaller, sleek bottom captions that don't block game HUDs or movie action.
+  - **🚫 Clean Video:** No captions burned in.
+- **🎛️ Broadcast Mastering & Visual Assets:**
+  - **-14 LUFS EBU R128 Loudness Normalization:** Industry-standard audio mastering preventing platform volume attenuation.
+  - **🖼️ Ready-to-Upload 9:16 Cover Thumbnails:** Extracts pristine 1080x1920 vertical cover JPGs with burned-in blurred background and Top Hook Pill.
+- **📊 2026 4-Pillar Virality Scorecard:**
+  - Precise **22 to 42 second** clip durations for maximum platform completion rate.
+  - Quantitative ratings across 4 pillars: **3s Hook**, **Pacing**, **DM Shareability**, and **Payoff/Satisfaction**.
+  - Instagram 2026 **5-Hashtag compliance** and full privacy shielding (zero local file paths leaked).
+- **📁 Date-Organized Export Management:**
+  - Automatically groups rendered clips into clean chronological date folders (`exports/YYYY-MM-DD/HH-MM-SS_<Title>/`) with one-click download buttons.
+  - Generates copy-paste ready `POST_PACK.md` and machine-readable `metadata.json`.
 
 ---
 
 ## 🛠️ Tech Stack & Architecture
 
-- **Multimodal AI:** Gemini 3.1 Flash-Lite / 3.8 Flash / 2.5 Flash (Watches 360p proxy stream for visual/vocal energy peaks & retention scoring)
-- **Face Tracking & Reframer:** OpenCV Haar Cascade (Offline, 100% local, zero external dependency failures)
-- **Word-Level Subtitles:** `faster-whisper` (INT8 quantized, millisecond-accurate word timestamps)
+- **Multimodal AI:** Gemini 3.5 Flash-Lite (Default, high-speed, structured JSON output) / Gemini 3.8 Flash / 100% Offline Whisper Fallback
+- **Audio Processing:** `faster-whisper` (CUDA `int8_float16` with CPU fallback), `demucs` (htdemucs with shared lock and VRAM offload), FFmpeg `-14 LUFS` loudnorm
+- **Face Tracking & Reframer:** OpenCV Haar Cascade (Offline, 100% local)
 - **Compositor & Encoder:** FFmpeg with **NVIDIA NVENC (`h264_nvenc`)** for rendering 1080x1920 clips in seconds
-- **Web Studio Dashboard:** FastAPI + Tailwind CSS dark-mode UI with live dual-progress metrics
+- **Web Studio Dashboard:** FastAPI + Tailwind CSS dark-mode UI with live dual-progress metrics, Brainstorm Studio, and Batch Queue drawer
 
 ---
 
@@ -40,64 +76,47 @@ GEMINI_API_KEY=your_gemini_api_key_here
 
 Start the local web server:
 ```powershell
-.venv\Scripts\python.exe server.py
+.\.venv\Scripts\python.exe server.py
 ```
 *(Or double-click `start.bat`)*
 
 Then open your browser at **`http://localhost:8000`**.
 
 You can:
-1. Paste any YouTube URL or drop a local video file.
-2. Choose your clip target: **Auto (All Video Hotspots)**, **3 Clips**, **5 Clips**, **8 Clips**, **10 Clips**, or **12 Clips**.
-3. Select your framing layout (**Face Track**, **Podcast Split**, **Blurred Canvas**, or **Direct Center**).
-4. Choose your subtitle color (Hormozi Yellow, Emerald Green, Electric Cyan, Crimson Alert).
-5. Click **Generate Viral Clips**.
-6. Watch live progress and preview/download rendered clips with 1-click SEO copy buttons.
+1. Select your content genre: **Movies & Cinema**, **Gaming & Esports**, or **Podcasts & Talks**.
+2. Explore angles in **Brainstorm Studio** (`My Taste`, `Adjacent`, `Wildcard`) or scout candidate videos in **Discover Viral**.
+3. Paste any YouTube URL or drop a local video file.
+4. Choose your layout (**Blurred Canvas**, **Square Frame**, **Face Track**, **Cinematic Fit**, **Gaming Split**, **Direct Center**, or **Original 16:9**).
+5. Choose subtitle style (**Animated Karaoke**, **Minimal Bottom**, or **Clean Video**) and language (**Hinglish** or **English Translation**).
+6. Extract clips individually or add them to the **Batch Queue**.
+7. Preview and download clips, 9:16 cover JPGs, and copy SEO captions directly.
 
 ---
 
 ### 3. Method B: Command Line (CLI)
 
-Run directly on any YouTube video:
+Run directly on any YouTube video or local movie/game file:
 ```powershell
-.venv\Scripts\python.exe clip_station.py "https://www.youtube.com/watch?v=VIDEO_ID"
+.\.venv\Scripts\python.exe clip_station.py "D:\Movies\Movie.mp4" --content-type movie --style blur
+```
+```powershell
+.\.venv\Scripts\python.exe clip_station.py "https://www.youtube.com/watch?v=VIDEO_ID" --content-type game --style square --language hinglish
 ```
 
 #### Optional CLI Flags:
-- `--style`: `smart` (default face-tracking), `split` (top/bottom podcast layout), `blur` (blurred 9:16 background), `center` (direct crop).
+- `--content-type`: `general` (podcast/talk), `movie` (cinema scenes), `game` (gameplay/clutch).
+- `--style`: `blur` (16:9 in 9:16 blurred canvas), `square` (1:1 dynamic face center), `fit` (black bars), `smart` (face tracking), `split_game` (facecam + gameplay), `split` (podcast), `center` (crop), `landscape` (16:9).
+- `--subtitles`: `karaoke` (Hormozi pop), `minimal` (clean bottom text), `none` (clean video).
+- `--language`: `hinglish` (colloquial Romanized Hindi) or `english` (translated English).
+- `--model`: `gemini-3.5-flash-lite` (default).
 - `--color`: Subtitle highlight color in ASS hex (e.g. `&H0000FFFF&` for Yellow).
+- `--clips`: Number of clips to extract (default: 5).
 - `--local`: Force 100% local AI execution (zero external API calls).
-
----
-
-## 📂 Project Structure
-
-```text
-├── core/
-│   ├── analyzer.py          # Gemini multimodal video analyzer & hotspot integration
-│   ├── compositor.py        # NVENC video cutting, audio fading, and subtitle muxing
-│   ├── config.py            # Environment, path resolution, and hardware detection
-│   ├── haarcascade_frontalface_default.xml # OpenCV local face detection model
-│   ├── hotspots.py          # YouTube heatmap and chapter extraction
-│   ├── ingest.py            # Video download, 360p proxy creation, and permanent disk cache
-│   ├── local_analyzer.py    # 100% offline Whisper-based hook analysis fallback
-│   ├── post_pack.py         # SEO metadata, titles, and hashtags generator
-│   ├── schema.py            # Pydantic data models for structured viral analysis
-│   ├── smart_crop.py        # OpenCV face centering and vertical reframing filters
-│   └── subtitles.py         # Word timestamp extraction, Latin sanitizer, and ASS script generator
-├── static/
-│   └── index.html           # Tailwind CSS dark-mode web studio dashboard
-├── clip_station.py          # CLI runner
-├── server.py                # FastAPI web server and background job coordinator
-├── start.bat                # Windows 1-click launcher
-├── .env.example             # Template for API keys
-└── .gitignore               # Excludes secrets, virtual environment, and heavy media
-```
 
 ---
 
 ## 🔒 Security & Privacy
 
-- All video downloads and rendered clips stay on your local machine under `downloads/` and `exports/`.
-- Your `.env` API key is strictly ignored by Git and never committed or shared.
+- All video downloads, taste preferences (`data/`), and rendered clips stay on your local machine under `downloads/`, `data/`, and `exports/`.
+- Zero local filesystem paths are leaked into public post packs or captions.
 - Runs 100% locally with offline fallback support.
